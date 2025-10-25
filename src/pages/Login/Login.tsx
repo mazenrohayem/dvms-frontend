@@ -38,7 +38,7 @@ export default function Login() {
         title: res.data.message || "Login successful!",
         status: "success",
       });
-      navigate("/dashboard");
+      navigate("/home");
     } catch (err: unknown) {
       let errorMessage = "Something went wrong";
       if (err instanceof Error) errorMessage = err.message;
