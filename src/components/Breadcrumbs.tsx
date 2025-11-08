@@ -6,52 +6,59 @@ import axios from "axios";
 
 const Breadcrumbs = () => {
   const location = useLocation();
-  const [orgName, setOrgName] = useState<string | null>(null);
+  const [entityName, setEntityName] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const pathnames = location.pathname.split("/").filter((x) => x);
 
   useEffect(() => {
-    const fetchOrgName = async () => {
-      const orgIndex = pathnames.indexOf("organizations");
-      const orgId = pathnames[orgIndex + 1];
+    const fetchEntityName = async () => {
+      setEntityName(null);
+      const supportedEntities = ["organizations", "merchants"];
+      for (const entity of supportedEntities) {
+        const entityIndex = pathnames.indexOf(entity);
+        const entityId = pathnames[entityIndex + 1];
 
-      if (orgIndex !== -1 && orgId && orgId.length > 10 && orgId !== "add") {
-        try {
-          setLoading(true);
-          const res = await axios.get(`http://localhost:3000/organizations/${orgId}`);
-          setOrgName(res.data.name);
-        } catch {
-          setOrgName("Organization");
-        } finally {
-          setLoading(false);
+        if (entityIndex !== -1 && entityId && entityId.length > 5 && entityId !== "add") {
+          try {
+            setLoading(true);
+            const res = await axios.get(`http://localhost:3000/${entity}/${entityId}`);
+            setEntityName(res.data.name);
+            return; // stop after the first match
+          } catch {
+            setEntityName(entity.slice(0, -1)); // fallback to singular form
+          } finally {
+            setLoading(false);
+          }
         }
-      } else {
-        setOrgName(null);
       }
     };
 
-    fetchOrgName();
+    fetchEntityName();
   }, [location.pathname]);
 
   if (pathnames.length === 0) return null;
 
   const getDisplayName = (name: string, index: number) => {
-    if (pathnames[index - 1] === "organizations" && name !== "add" && name.length > 10) {
-      return loading ? <Spinner size="xs" /> : orgName || "Organization";
+    const prev = pathnames[index - 1];
+    const isEntityId =
+      (prev === "organizations" || prev === "merchants") &&
+      name !== "add" &&
+      name.length > 5;
+
+    if (isEntityId) {
+      return loading ? <Spinner size="xs" /> : entityName || prev.slice(0, -1);
     }
 
     switch (name) {
       case "organizations":
         return "Organizations";
-      case "add":
-        return "Add Organization";
-      case "edit":
-        return "Edit";
       case "merchants":
         return "Merchants";
-      case "users":
-        return "Users";
+      case "add":
+        return "Add";
+      case "edit":
+        return "Edit";
       default:
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
@@ -63,23 +70,18 @@ const Breadcrumbs = () => {
         const routeTo = `/${pathnames.slice(0, index + 1).join("/")}`;
         const isLast = index === pathnames.length - 1;
 
-        // ✅ Check if this is the organization name breadcrumb
-        const isOrganizationName =
-          pathnames[index - 1] === "organizations" &&
+        const prev = pathnames[index - 1];
+        const isEntityId =
+          (prev === "organizations" || prev === "merchants") &&
           name !== "add" &&
-          name.length > 10;
+          name.length > 5;
 
         return (
           <BreadcrumbItem key={routeTo} isCurrentPage={isLast}>
-            {isOrganizationName ? (
-              // ✅ Render plain text (not clickable)
-              <Text color="gray.600" >
-                {getDisplayName(name, index)}
-              </Text>
+            {isEntityId ? (
+              <Text color="gray.600">{getDisplayName(name, index)}</Text>
             ) : isLast ? (
-              <BreadcrumbLink color="gray.600">
-                {getDisplayName(name, index)}
-              </BreadcrumbLink>
+              <BreadcrumbLink color="gray.600">{getDisplayName(name, index)}</BreadcrumbLink>
             ) : (
               <BreadcrumbLink as={Link} to={routeTo} color="blue.500">
                 {getDisplayName(name, index)}
