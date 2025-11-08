@@ -6,6 +6,7 @@ import { Merchants } from "./pages/Merchants/Merchants";
 import { Users } from "./pages/Users/Users";
 import Login from "./pages/Login/Login";
 import AddOrganization from "./pages/Organizations/AddOrganization";
+import EditOrganization from "./pages/Organizations/EditOrganization";
 
 function App() {
   return (
@@ -15,6 +16,9 @@ function App() {
       <Route path="/home" element={<Home />} />
       <Route path="/organizations" element={<Organizations />} />
       <Route path="/organizations/add" element={<AddOrganization />} />
+      <Route path="/organizations/:id/edit" element={<EditOrganization />} />
+      <Route path="/organizations/:id" element={<EditOrganization />} />
+
       <Route path="/merchants" element={<Merchants />} />
       <Route path="/users" element={<Users />} />
     </Routes>
